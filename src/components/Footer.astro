@@ -1,0 +1,110 @@
+---
+import { navLinks, services as defaultServices } from "../data/site";
+
+const content = Astro.locals.content;
+const year = new Date().getFullYear();
+const socials = Object.entries(content.social).filter(([, url]) => url);
+const footerServices = (content.services.length > 0 ? content.services : defaultServices).slice(0, 5);
+---
+
+<footer class="mt-auto bg-slate-900 text-slate-300">
+  <div class="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <!-- Brand -->
+    <div class="lg:col-span-1">
+      <div class="flex items-center gap-2">
+        {
+          content.logoPath ? (
+            <img src={content.logoPath} alt={content.siteName} class="h-9 w-auto max-w-[180px] object-contain" />
+          ) : (
+            <>
+              <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 font-display text-sm font-bold text-white">
+                HG
+              </span>
+              <span class="font-display text-lg font-bold text-white">{content.siteName}</span>
+            </>
+          )
+        }
+      </div>
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
+        {content.description}
+      </p>
+      {
+        socials.length > 0 && (
+          <div class="mt-5 flex gap-3">
+            {socials.map(([name, url]) => (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener"
+                class="grid h-9 w-9 place-items-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-brand-600 hover:text-white"
+                aria-label={name}
+              >
+                <span class="text-xs font-semibold capitalize">{name.slice(0, 2)}</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- Navigasi -->
+    <div>
+      <h3 class="font-display text-sm font-semibold uppercase tracking-wider text-white">Navigasi</h3>
+      <ul class="mt-4 space-y-2 text-sm">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-slate-400 transition-colors hover:text-white">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Layanan -->
+    <div>
+      <h3 class="font-display text-sm font-semibold uppercase tracking-wider text-white">Layanan</h3>
+      <ul class="mt-4 space-y-2 text-sm">
+        {
+          footerServices.map((s) => (
+            <li>
+              <a href="#layanan" class="text-slate-400 transition-colors hover:text-white">
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Kontak -->
+    <div>
+      <h3 class="font-display text-sm font-semibold uppercase tracking-wider text-white">Kontak</h3>
+      <ul class="mt-4 space-y-3 text-sm text-slate-400">
+        <li>{content.address}</li>
+        <li>
+          <a href={`tel:${content.phone.replace(/[^+\d]/g, "")}`} class="transition-colors hover:text-white">
+            {content.phone}
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${content.email}`} class="transition-colors hover:text-white">{content.email}</a>
+        </li>
+        <li>{content.hours}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-slate-800">
+    <div
+      class="container-site flex flex-col items-center justify-between gap-2 py-6 text-center text-sm text-slate-500 sm:flex-row sm:text-left"
+    >
+      <p>&copy; {year} {content.siteName}. Hak cipta dilindungi.</p>
+      <p>
+        <a href="/admin" class="transition-colors hover:text-slate-300">Admin</a>
+      </p>
+    </div>
+  </div>
+</footer>

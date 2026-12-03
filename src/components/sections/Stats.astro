@@ -1,0 +1,16 @@
+---
+import { stats } from "../../data/site";
+---
+
+<section class="border-b border-slate-200 bg-white">
+  <div class="container-site grid grid-cols-2 gap-6 py-12 sm:grid-cols-4">
+    {
+      stats.map((stat) => (
+        <div class="text-center">
+          <p class="font-display text-3xl font-extrabold text-brand-700 sm:text-4xl">{stat.value}</p>
+          <p class="mt-1 text-sm font-medium text-slate-500">{stat.label}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>

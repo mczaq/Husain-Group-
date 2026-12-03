@@ -1,0 +1,32 @@
+---
+import "../styles/global.css";
+import { themeCss } from "../lib/theme";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Panel Admin" } = Astro.props;
+const themeStyle = themeCss(Astro.locals.content.theme);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} — Husain Group</title>
+    <style is:inline set:html={themeStyle}></style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <slot />
+  </body>
+</html>

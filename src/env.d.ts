@@ -1,0 +1,8 @@
+/// <reference types="astro/client" />
+
+declare namespace App {
+  interface Locals {
+    user: { username: string } | null;
+    content: import("./lib/content").SiteContent;
+  }
+}

@@ -1,0 +1,571 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { listUsers } from "../../lib/auth";
+import { SERVICE_ICONS, SERVICE_ICON_LABELS } from "../../data/site";
+import ColorPicker from "../../components/admin/ColorPicker.astro";
+
+// Middleware menjamin pengguna sudah login di sini.
+const user = Astro.locals.user!;
+const content = Astro.locals.content;
+const users = await listUsers();
+
+// Saran kategori galeri diambil dari nama layanan.
+const categorySuggestions = Array.from(new Set(content.services.map((s) => s.title)));
+
+const params = Astro.url.searchParams;
+const okCode = params.get("ok");
+const errMsg = params.get("err");
+
+const okMessages: Record<string, string> = {
+  profile: "Profil usaha berhasil disimpan.",
+  branding: "Branding berhasil diperbarui.",
+  theme: "Tema warna berhasil diperbarui.",
+  service: "Layanan berhasil ditambahkan.",
+  "service-update": "Layanan berhasil diperbarui.",
+  "service-del": "Layanan dihapus.",
+  gallery: "Foto berhasil ditambahkan ke galeri.",
+  "gallery-del": "Foto dihapus dari galeri.",
+  user: "Akun admin baru berhasil dibuat.",
+};
+const okMsg = okCode ? (okMessages[okCode] ?? "Perubahan tersimpan.") : null;
+
+const inputCls =
+  "w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
+const labelCls = "block text-sm font-medium text-slate-700";
+const sectionCls = "scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8";
+
+const navItems = [
+  { href: "#branding", label: "Branding & Logo" },
+  { href: "#tema", label: "Tema Warna" },
+  { href: "#profil", label: "Profil Usaha" },
+  { href: "#layanan", label: "Layanan" },
+  { href: "#galeri", label: "Galeri" },
+  { href: "#akun", label: "Akun" },
+];
+
+const dateFmt = (iso: string) => {
+  try {
+    return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  } catch {
+    return iso;
+  }
+};
+---
+
+<AdminLayout title="Dashboard">
+  <!-- Top bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 font-display text-xs font-bold text-white">HG</span>
+        <span class="font-display text-base font-bold text-slate-900">Panel Admin</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="/" target="_blank" rel="noopener"
+          class="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 sm:inline-block">
+          Lihat Situs &nearr;
+        </a>
+        <span class="hidden text-sm text-slate-500 sm:inline">
+          Hai, <strong class="font-semibold text-slate-700">{user.username}</strong>
+        </span>
+        <form method="POST" action="/api/auth/logout">
+          <button type="submit" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            Keluar
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <h1 class="font-display text-2xl font-bold text-slate-900">Kelola Website</h1>
+    <p class="mt-1 text-slate-500">Perubahan langsung tampil di website setelah disimpan.</p>
+
+    <!-- Banner notifikasi -->
+    {okMsg && (
+      <p class="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+        ✓ {okMsg}
+      </p>
+    )}
+    {errMsg && (
+      <p class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        {errMsg}
+      </p>
+    )}
+
+    <!-- Navigasi (mobile: chip horizontal yang bisa digulir) -->
+    <nav class="mt-6 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+      {navItems.map((item) => (
+        <a href={item.href} class="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 hover:border-brand-200 hover:text-brand-700">
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-6 lg:grid lg:grid-cols-[210px_1fr] lg:gap-8 lg:items-start">
+      <!-- Sidebar kiri (desktop) -->
+      <aside class="sticky top-20 hidden self-start lg:block">
+        <nav class="flex flex-col gap-1">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              data-nav={item.href}
+              class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-700"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <!-- Konten -->
+      <div class="min-w-0 space-y-6">
+      <!-- ============== BRANDING & LOGO ============== -->
+      <section id="branding" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Branding &amp; Logo</h2>
+        <p class="mt-1 text-sm text-slate-500">Nama usaha dan logo yang tampil di header &amp; footer.</p>
+
+        <form method="POST" action="/api/admin/branding" enctype="multipart/form-data" class="mt-5 space-y-5">
+          <div>
+            <label for="siteName" class={labelCls}>Nama Usaha</label>
+            <input id="siteName" name="siteName" type="text" value={content.siteName} class={`mt-1.5 ${inputCls}`} />
+          </div>
+
+          <div>
+            <span class={labelCls}>Logo</span>
+            <div class="mt-1.5 flex flex-wrap items-center gap-4">
+              <div class="grid h-16 w-16 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                {content.logoPath ? (
+                  <img src={content.logoPath} alt="Logo saat ini" class="h-full w-full object-contain" />
+                ) : (
+                  <span class="font-display text-sm font-bold text-slate-400">HG</span>
+                )}
+              </div>
+              <div class="flex-1">
+                <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+                  class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
+                <p class="mt-1 text-xs text-slate-400">PNG / JPG / WEBP / SVG, maks 5 MB. Kosongkan jika tak ingin mengubah.</p>
+                {content.logoPath && (
+                  <label class="mt-2 inline-flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" name="removeLogo" value="1" class="rounded border-slate-300" />
+                    Hapus logo (kembali ke teks)
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            Simpan Branding
+          </button>
+        </form>
+      </section>
+
+      <!-- ============== TEMA WARNA ============== -->
+      <section id="tema" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Tema Warna</h2>
+        <p class="mt-1 text-sm text-slate-500">Ubah warna utama (brand) &amp; aksen website. Skala warna dibuat otomatis.</p>
+
+        <form method="POST" action="/api/admin/theme" class="mt-5 space-y-6">
+          <div class="grid gap-8 sm:grid-cols-2">
+            <ColorPicker
+              name="brand"
+              label="Warna Utama (Brand)"
+              value={content.theme.brand}
+              presets={["#1f45e8", "#0d9488", "#16a34a", "#dc2626", "#7c3aed", "#ea580c", "#0ea5e9", "#db2777"]}
+            />
+            <ColorPicker
+              name="accent"
+              label="Warna Aksen"
+              value={content.theme.accent}
+              presets={["#f59e0b", "#facc15", "#fb7185", "#34d399", "#38bdf8", "#a78bfa"]}
+            />
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4">
+            <p class="text-sm font-medium text-slate-500">Tema tersimpan saat ini</p>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <span class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Tombol Utama</span>
+              <span class="rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-slate-900">Tombol Aksen</span>
+              <span class="rounded-lg bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">Label</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Pratinjau memakai tema tersimpan; klik "Simpan Tema" untuk menerapkan pilihan baru.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              Simpan Tema
+            </button>
+            <button type="submit" name="reset" value="1"
+              class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              Kembalikan Default
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============== PROFIL USAHA ============== -->
+      <section id="profil" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Profil Usaha</h2>
+        <p class="mt-1 text-sm text-slate-500">Informasi yang tampil di seluruh halaman &amp; bagian kontak.</p>
+
+        <form method="POST" action="/api/admin/profile" class="mt-5 grid gap-5 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="tagline" class={labelCls}>Tagline</label>
+            <input id="tagline" name="tagline" type="text" value={content.tagline} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="description" class={labelCls}>Deskripsi Singkat</label>
+            <textarea id="description" name="description" rows="3" class={`mt-1.5 ${inputCls}`}>{content.description}</textarea>
+          </div>
+          <div>
+            <label for="phone" class={labelCls}>Telepon</label>
+            <input id="phone" name="phone" type="text" value={content.phone} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="whatsapp" class={labelCls}>WhatsApp (format 62...)</label>
+            <input id="whatsapp" name="whatsapp" type="text" inputmode="numeric" value={content.whatsapp} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="email" class={labelCls}>Email</label>
+            <input id="email" name="email" type="email" value={content.email} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="hours" class={labelCls}>Jam Operasional</label>
+            <input id="hours" name="hours" type="text" value={content.hours} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="address" class={labelCls}>Alamat</label>
+            <input id="address" name="address" type="text" value={content.address} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="mapsUrl" class={labelCls}>Link Google Maps</label>
+            <input id="mapsUrl" name="mapsUrl" type="url" value={content.mapsUrl} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="mapsEmbedUrl" class={labelCls}>URL Embed Peta (opsional)</label>
+            <input id="mapsEmbedUrl" name="mapsEmbedUrl" type="url" value={content.mapsEmbedUrl} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="instagram" class={labelCls}>Instagram (URL)</label>
+            <input id="instagram" name="instagram" type="url" value={content.social.instagram} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="facebook" class={labelCls}>Facebook (URL)</label>
+            <input id="facebook" name="facebook" type="url" value={content.social.facebook} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="tiktok" class={labelCls}>TikTok (URL)</label>
+            <input id="tiktok" name="tiktok" type="url" value={content.social.tiktok} class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              Simpan Profil
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============== LAYANAN ============== -->
+      <section id="layanan" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Layanan</h2>
+        <p class="mt-1 text-sm text-slate-500">Kelola daftar layanan percetakan yang tampil di bagian "Layanan".</p>
+
+        <!-- Tambah layanan -->
+        <form method="POST" action="/api/admin/services" class="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+          <div>
+            <label for="svc-title" class={labelCls}>Nama Layanan</label>
+            <input id="svc-title" name="title" type="text" required placeholder="mis. Kalender" class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div>
+            <label for="svc-icon" class={labelCls}>Ikon</label>
+            <select id="svc-icon" name="icon" class={`mt-1.5 ${inputCls}`}>
+              {SERVICE_ICONS.map((ic) => <option value={ic}>{SERVICE_ICON_LABELS[ic]}</option>)}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="svc-desc" class={labelCls}>Deskripsi</label>
+            <textarea id="svc-desc" name="description" rows="2" placeholder="Penjelasan singkat layanan" class={`mt-1.5 ${inputCls}`}></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              Tambah Layanan
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar layanan -->
+        {content.services.length === 0 ? (
+          <p class="mt-6 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-400">
+            Belum ada layanan. (Website menampilkan daftar default.)
+          </p>
+        ) : (
+          <div class="mt-6 space-y-4">
+            {content.services.map((svc) => (
+              <div class="relative rounded-xl border border-slate-200 p-4">
+                <form method="POST" action="/api/admin/service-delete" data-confirm="Hapus layanan ini?" class="absolute right-3 top-3">
+                  <input type="hidden" name="id" value={svc.id} />
+                  <button type="submit" class="text-sm font-medium text-slate-400 hover:text-red-600">Hapus</button>
+                </form>
+
+                <form method="POST" action="/api/admin/service-update" class="grid gap-3 pr-16 sm:grid-cols-2">
+                  <input type="hidden" name="id" value={svc.id} />
+                  <div>
+                    <label class={labelCls}>Nama Layanan</label>
+                    <input name="title" type="text" required value={svc.title} class={`mt-1.5 ${inputCls}`} />
+                  </div>
+                  <div>
+                    <label class={labelCls}>Ikon</label>
+                    <select name="icon" class={`mt-1.5 ${inputCls}`}>
+                      {SERVICE_ICONS.map((ic) => <option value={ic} selected={ic === svc.icon}>{SERVICE_ICON_LABELS[ic]}</option>)}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class={labelCls}>Deskripsi</label>
+                    <textarea name="description" rows="2" class={`mt-1.5 ${inputCls}`}>{svc.description}</textarea>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <button type="submit" class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100">
+                      Simpan Perubahan
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <!-- ============== GALERI ============== -->
+      <section id="galeri" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Galeri</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Tambahkan foto hasil cetak. Jika galeri kosong, website menampilkan placeholder default.
+        </p>
+
+        <!-- Tambah foto -->
+        <form method="POST" action="/api/admin/gallery" enctype="multipart/form-data"
+          class="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
+          <div>
+            <label for="gimage" class={labelCls}>Foto</label>
+            <input id="gimage" name="image" type="file" required accept="image/png,image/jpeg,image/webp,image/gif"
+              class="mt-1.5 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100" />
+          </div>
+          <div>
+            <label for="gcategory" class={labelCls}>Kategori</label>
+            <input id="gcategory" name="category" type="text" list="kategori-list" placeholder="mis. Spanduk & Banner" class={`mt-1.5 ${inputCls}`} />
+            <datalist id="kategori-list">
+              {categorySuggestions.map((c) => <option value={c} />)}
+            </datalist>
+          </div>
+          <div>
+            <label for="glabel" class={labelCls}>Keterangan</label>
+            <input id="glabel" name="label" type="text" placeholder="mis. Spanduk Toko ABC" class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              Tambah Foto
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar foto -->
+        {content.gallery.length === 0 ? (
+          <p class="mt-6 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-400">
+            Belum ada foto. Tambahkan foto pertama Anda di atas.
+          </p>
+        ) : (
+          <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {content.gallery.map((item) => (
+              <figure class="group relative overflow-hidden rounded-xl border border-slate-200">
+                <img src={item.imagePath} alt={item.label} class="aspect-square w-full object-cover" />
+                <span class="absolute left-1.5 top-1.5 rounded-md bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white">{item.category}</span>
+                <figcaption class="px-2 py-1.5">
+                  <span class="block truncate text-xs text-slate-700">{item.label}</span>
+                </figcaption>
+                <form method="POST" action="/api/admin/gallery-delete"
+                  data-confirm="Hapus foto ini?"
+                  class="absolute right-1.5 top-1.5">
+                  <input type="hidden" name="id" value={item.id} />
+                  <button type="submit" aria-label="Hapus foto"
+                    class="grid h-8 w-8 place-items-center rounded-lg bg-black/55 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
+                </form>
+              </figure>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <!-- ============== AKUN ADMIN ============== -->
+      <section id="akun" class={sectionCls}>
+        <h2 class="font-display text-lg font-bold text-slate-900">Akun Admin</h2>
+        <p class="mt-1 text-sm text-slate-500">Daftar akun yang dapat mengelola website.</p>
+
+        <ul class="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+          {users.map((u) => (
+            <li class="flex items-center justify-between px-4 py-3 text-sm">
+              <span class="font-medium text-slate-800">
+                {u.username}
+                {u.username === user.username && (
+                  <span class="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">Anda</span>
+                )}
+              </span>
+              <span class="text-slate-400">Dibuat {dateFmt(u.createdAt)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <form method="POST" action="/api/admin/users" class="mt-5 flex flex-col gap-4 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-end">
+          <div class="flex-1">
+            <label for="newuser" class={labelCls}>Username Baru</label>
+            <input id="newuser" name="username" type="text" required autocomplete="off" class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <div class="flex-1">
+            <label for="newpass" class={labelCls}>Kata Sandi (min. 6)</label>
+            <input id="newpass" name="password" type="password" required minlength="6" autocomplete="new-password" class={`mt-1.5 ${inputCls}`} />
+          </div>
+          <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+            Tambah Akun
+          </button>
+        </form>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Konfirmasi sebelum submit untuk form dengan atribut data-confirm ---
+    document.querySelectorAll("form[data-confirm]").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        const message = form.getAttribute("data-confirm") || "Apakah Anda yakin?";
+        if (!window.confirm(message)) e.preventDefault();
+      });
+    });
+
+    // --- Sorot menu sidebar sesuai bagian yang sedang dilihat (scroll-spy) ---
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-nav]"));
+    if (navLinks.length) {
+      const activeCls = ["bg-brand-50", "text-brand-700"];
+      const byHref = new Map(navLinks.map((l) => [l.getAttribute("data-nav"), l]));
+      const spy = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            navLinks.forEach((l) => l.classList.remove(...activeCls));
+            const link = byHref.get("#" + entry.target.id);
+            if (link) link.classList.add(...activeCls);
+          }
+        },
+        { rootMargin: "-25% 0px -65% 0px" },
+      );
+      document.querySelectorAll<HTMLElement>("section[id]").forEach((s) => spy.observe(s));
+    }
+
+    // --- Pemilih warna (saturation/value + hue + hex) ---
+    type RGB = { r: number; g: number; b: number };
+    const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+    const hexToRgb = (hex: string): RGB => {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+      const n = m ? parseInt(m[1], 16) : 0;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    };
+    const toHex = (n: number) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, "0");
+    const rgbToHex = ({ r, g, b }: RGB) => `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    const rgbToHsv = ({ r, g, b }: RGB) => {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      return { h, s: max === 0 ? 0 : d / max, v: max };
+    };
+    const hsvToRgb = (h: number, s: number, v: number): RGB => {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+    };
+
+    const initPicker = (root: HTMLElement) => {
+      const sv = root.querySelector<HTMLElement>("[data-cp-sv]")!;
+      const svHandle = root.querySelector<HTMLElement>("[data-cp-sv-handle]")!;
+      const hue = root.querySelector<HTMLElement>("[data-cp-hue]")!;
+      const hueHandle = root.querySelector<HTMLElement>("[data-cp-hue-handle]")!;
+      const hexInput = root.querySelector<HTMLInputElement>("[data-cp-hex]")!;
+      const hidden = root.querySelector<HTMLInputElement>("[data-cp-value]")!;
+      const swatch = root.querySelector<HTMLElement>("[data-cp-swatch]")!;
+      let state = rgbToHsv(hexToRgb(root.getAttribute("data-value") || "#000000"));
+
+      const render = (updateHexField = true) => {
+        sv.style.backgroundColor = `hsl(${state.h} 100% 50%)`;
+        svHandle.style.left = `${state.s * 100}%`;
+        svHandle.style.top = `${(1 - state.v) * 100}%`;
+        hueHandle.style.left = `${(state.h / 360) * 100}%`;
+        const code = rgbToHex(hsvToRgb(state.h, state.s, state.v));
+        svHandle.style.backgroundColor = code;
+        swatch.style.backgroundColor = code;
+        hidden.value = code;
+        if (updateHexField) hexInput.value = code.toUpperCase();
+      };
+
+      const setHex = (value: string, fromField = false) => {
+        if (!/^#?[0-9a-f]{6}$/i.test(value.trim())) return;
+        state = rgbToHsv(hexToRgb(value));
+        render(!fromField);
+      };
+
+      const bindDrag = (el: HTMLElement, onMove: (e: PointerEvent) => void) => {
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          el.setPointerCapture(e.pointerId);
+          onMove(e);
+          const move = (ev: PointerEvent) => onMove(ev);
+          const up = () => {
+            el.removeEventListener("pointermove", move);
+            el.removeEventListener("pointerup", up);
+          };
+          el.addEventListener("pointermove", move);
+          el.addEventListener("pointerup", up);
+        });
+      };
+
+      bindDrag(sv, (e) => {
+        const r = sv.getBoundingClientRect();
+        state.s = clamp((e.clientX - r.left) / r.width, 0, 1);
+        state.v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1);
+        render();
+      });
+      bindDrag(hue, (e) => {
+        const r = hue.getBoundingClientRect();
+        state.h = clamp((e.clientX - r.left) / r.width, 0, 1) * 360;
+        render();
+      });
+
+      hexInput.addEventListener("input", () => setHex(hexInput.value, true));
+      hexInput.addEventListener("blur", () => (hexInput.value = hidden.value.toUpperCase()));
+      root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((btn) =>
+        btn.addEventListener("click", () => setHex(btn.getAttribute("data-preset") || "")),
+      );
+
+      render();
+    };
+
+    document.querySelectorAll<HTMLElement>("[data-colorpicker]").forEach(initPicker);
+  </script>
+</AdminLayout>

@@ -1,0 +1,121 @@
+---
+// Galeri / portofolio dengan filter kategori.
+// Foto diambil dari konten yang dikelola admin (Astro.locals.content.gallery),
+// masing-masing punya kategori (mis. "Spanduk & Banner", "Brosur & Flyer").
+const content = Astro.locals.content;
+const photos = content.gallery;
+
+// Kategori unik, urut sesuai kemunculan pertama.
+const categories = Array.from(new Set(photos.map((p) => p.category)));
+
+const placeholders = [
+  { label: "Spanduk & Banner", tint: "from-brand-500 to-brand-700" },
+  { label: "Brosur & Flyer", tint: "from-accent-500 to-accent-600" },
+  { label: "Kartu Nama", tint: "from-slate-700 to-slate-900" },
+  { label: "Undangan", tint: "from-brand-600 to-brand-900" },
+  { label: "Stiker & Label", tint: "from-accent-400 to-brand-600" },
+  { label: "Poster & Foto", tint: "from-brand-700 to-slate-900" },
+];
+
+const btnBase =
+  "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors hover:border-brand-300";
+const btnActive = "bg-brand-600 text-white border-brand-600";
+const btnIdle = "bg-white text-slate-600 border-slate-200";
+---
+
+<section id="galeri" class="bg-slate-50 py-20 lg:py-24">
+  <div class="container-site">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="font-display text-sm font-semibold uppercase tracking-wider text-brand-600">
+        Galeri
+      </span>
+      <h2 class="mt-3 font-display text-3xl font-bold text-slate-900 sm:text-4xl">
+        Hasil Karya Kami
+      </h2>
+      <p class="mt-4 text-lg text-slate-600">
+        Sebagian contoh pesanan yang telah kami kerjakan untuk pelanggan.
+      </p>
+    </div>
+
+    {
+      photos.length > 0 ? (
+        <>
+          {categories.length > 1 && (
+            <div class="mt-10 flex flex-wrap justify-center gap-2" data-gallery-filter>
+              <button type="button" data-filter="*" class={`${btnBase} ${btnActive}`}>
+                Semua
+              </button>
+              {categories.map((cat) => (
+                <button type="button" data-filter={cat} class={`${btnBase} ${btnIdle}`}>
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-gallery-grid>
+            {photos.map((item) => (
+              <figure
+                data-category={item.category}
+                class="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm"
+              >
+                <img
+                  src={item.imagePath}
+                  alt={item.label}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span class="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white">
+                  {item.category}
+                </span>
+                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                  <span class="font-medium text-white">{item.label}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {placeholders.map((item) => (
+            <figure class="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm">
+              <div class={`flex h-full w-full items-center justify-center bg-gradient-to-br ${item.tint}`}>
+                <span class="font-display text-xl font-bold text-white/90">{item.label}</span>
+              </div>
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                <span class="font-medium text-white">{item.label}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  const bar = document.querySelector("[data-gallery-filter]");
+  const grid = document.querySelector("[data-gallery-grid]");
+  if (bar && grid) {
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const figures = Array.from(grid.querySelectorAll<HTMLElement>("figure[data-category]"));
+    const active = ["bg-brand-600", "text-white", "border-brand-600"];
+    const idle = ["bg-white", "text-slate-600", "border-slate-200"];
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.getAttribute("data-filter");
+        buttons.forEach((b) => {
+          b.classList.remove(...active);
+          b.classList.add(...idle);
+        });
+        btn.classList.remove(...idle);
+        btn.classList.add(...active);
+        figures.forEach((fig) => {
+          const show = filter === "*" || fig.getAttribute("data-category") === filter;
+          fig.classList.toggle("hidden", !show);
+        });
+      });
+    });
+  }
+</script>

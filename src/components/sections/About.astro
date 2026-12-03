@@ -1,0 +1,73 @@
+---
+import { advantages, steps } from "../../data/site";
+
+const content = Astro.locals.content;
+---
+
+<section id="tentang" class="bg-white py-20 lg:py-24">
+  <div class="container-site">
+    <div class="grid items-start gap-12 lg:grid-cols-2">
+      <!-- Teks tentang -->
+      <div>
+        <span class="font-display text-sm font-semibold uppercase tracking-wider text-brand-600">
+          Tentang Kami
+        </span>
+        <h2 class="mt-3 font-display text-3xl font-bold text-slate-900 sm:text-4xl">
+          Mitra Percetakan yang Bisa Diandalkan
+        </h2>
+        <p class="mt-5 text-lg leading-relaxed text-slate-600">
+          {content.siteName} adalah usaha percetakan yang berkomitmen memberikan hasil
+          berkualitas dengan pelayanan ramah dan harga bersaing. Didukung mesin
+          digital &amp; offset modern serta tim yang berpengalaman, kami membantu
+          pelanggan — dari UMKM, instansi, hingga perorangan — mewujudkan kebutuhan
+          cetak mereka.
+        </p>
+        <p class="mt-4 text-lg leading-relaxed text-slate-600">
+          Kami percaya setiap pesanan adalah kepercayaan yang harus dijaga, karena
+          itu kualitas dan ketepatan waktu selalu menjadi prioritas kami.
+        </p>
+      </div>
+
+      <!-- Keunggulan -->
+      <div class="grid gap-5 sm:grid-cols-2">
+        {
+          advantages.map((item) => (
+            <div class="rounded-2xl bg-slate-50 p-6">
+              <div class="grid h-10 w-10 place-items-center rounded-lg bg-brand-600 text-white">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+              <h3 class="mt-4 font-display text-base font-semibold text-slate-900">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{item.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Proses pemesanan -->
+    <div class="mt-20">
+      <div class="mx-auto max-w-2xl text-center">
+        <h3 class="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+          Cara Memesan
+        </h3>
+        <p class="mt-3 text-slate-600">Hanya empat langkah mudah untuk mulai mencetak.</p>
+      </div>
+
+      <ol class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          steps.map((step, i) => (
+            <li class="relative rounded-2xl border border-slate-200 bg-white p-6">
+              <span class="font-display text-4xl font-extrabold text-brand-100">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h4 class="mt-2 font-display text-lg font-semibold text-slate-900">{step.title}</h4>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>

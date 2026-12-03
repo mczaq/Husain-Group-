@@ -1,0 +1,120 @@
+---
+import { navLinks } from "../data/site";
+
+const content = Astro.locals.content;
+const waHref = `https://wa.me/${content.whatsapp}?text=${encodeURIComponent(
+  `Halo ${content.siteName}, saya ingin bertanya tentang layanan percetakan.`,
+)}`;
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur transition-shadow"
+>
+  <div class="container-site flex h-16 items-center justify-between gap-4">
+    <!-- Logo -->
+    <a href="#beranda" class="flex items-center gap-2" aria-label={content.siteName}>
+      {
+        content.logoPath ? (
+          <img src={content.logoPath} alt={content.siteName} class="h-9 w-auto max-w-[180px] object-contain" />
+        ) : (
+          <>
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 font-display text-sm font-bold text-white">
+              HG
+            </span>
+            <span class="font-display text-lg font-bold text-slate-900">{content.siteName}</span>
+          </>
+        )
+      }
+    </a>
+
+    <!-- Nav desktop -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-brand-700"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        class="ml-2 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
+      >
+        Pesan Sekarang
+      </a>
+    </nav>
+
+    <!-- Tombol menu mobile -->
+    <button
+      id="menu-toggle"
+      type="button"
+      class="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+      aria-label="Buka menu"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+    >
+      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white md:hidden">
+    <nav class="container-site flex flex-col gap-1 py-3" aria-label="Navigasi mobile">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            data-mobile-link
+            class="rounded-lg px-3 py-2.5 text-base font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener"
+        class="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-base font-semibold text-white"
+      >
+        Pesan Sekarang
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+  const header = document.getElementById("site-header");
+
+  if (toggle && menu) {
+    const close = () => {
+      menu.classList.add("hidden");
+      toggle.setAttribute("aria-expanded", "false");
+    };
+    toggle.addEventListener("click", () => {
+      const open = menu.classList.toggle("hidden");
+      toggle.setAttribute("aria-expanded", String(!open));
+    });
+    menu
+      .querySelectorAll("[data-mobile-link]")
+      .forEach((link) => link.addEventListener("click", close));
+  }
+
+  // Bayangan halus saat halaman digulir
+  if (header) {
+    const onScroll = () =>
+      header.classList.toggle("shadow-md", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>

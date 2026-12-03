@@ -1,0 +1,73 @@
+---
+const content = Astro.locals.content;
+
+const waHref = `https://wa.me/${content.whatsapp}?text=${encodeURIComponent(
+  `Halo ${content.siteName}, saya ingin memesan layanan percetakan.`,
+)}`;
+---
+
+<section id="beranda" class="relative overflow-hidden bg-brand-950 text-white">
+  <!-- Dekorasi latar -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl"></div>
+    <div class="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-accent-500/20 blur-3xl"></div>
+  </div>
+
+  <div class="container-site relative grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28">
+    <div>
+      <span
+        class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-brand-100"
+      >
+        <span class="h-2 w-2 rounded-full bg-accent-400"></span>
+        Digital &amp; Offset Printing
+      </span>
+
+      <h1 class="mt-6 font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+        {content.tagline}
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-brand-100">
+        {content.description}
+      </p>
+
+      <div class="mt-9 flex flex-wrap gap-4">
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3.5 font-semibold text-slate-900 shadow-lg shadow-accent-500/20 transition-colors hover:bg-accent-400"
+        >
+          Pesan via WhatsApp
+        </a>
+        <a
+          href="#layanan"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          Lihat Layanan
+        </a>
+      </div>
+    </div>
+
+    <!-- Kartu visual -->
+    <div class="relative lg:justify-self-end">
+      <div class="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-5">
+            <p class="font-display text-3xl font-bold">4000 dpi</p>
+            <p class="mt-1 text-sm text-brand-100">Resolusi cetak tajam</p>
+          </div>
+          <div class="rounded-2xl bg-gradient-to-br from-accent-500 to-accent-600 p-5 text-slate-900">
+            <p class="font-display text-3xl font-bold">24 Jam</p>
+            <p class="mt-1 text-sm font-medium">Layanan express</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 p-5 sm:col-span-2">
+            <p class="font-display text-xl font-bold">Gratis Konsultasi Desain</p>
+            <p class="mt-1 text-sm text-brand-100">
+              Tim kami siap membantu dari ide hingga file siap cetak.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

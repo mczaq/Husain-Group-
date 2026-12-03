@@ -1,0 +1,27 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# runtime data: konten admin, akun, rahasia sesi, & file upload — JANGAN di-commit
+data/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+.env.*.local
+
+# macOS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
