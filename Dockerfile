@@ -33,7 +33,6 @@ COPY --from=builder /app/dist ./dist
 # Folder penyimpanan data permanen (akun admin, konten, upload).
 # Di Railway/Render, arahkan/mount volume ke path ini.
 ENV DATA_DIR=/data
-VOLUME ["/data"]
 
 # Server Astro (adapter Node standalone) mendengarkan di sini.
 # PORT biasanya diisi otomatis oleh hosting; HOST wajib 0.0.0.0 di dalam container.
