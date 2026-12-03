@@ -4,7 +4,7 @@ dist/
 .astro/
 
 # runtime data: konten admin, akun, rahasia sesi, & file upload — JANGAN di-commit
-data/
+/data/
 
 # dependencies
 node_modules/
