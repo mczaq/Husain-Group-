@@ -5,8 +5,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { DATA_DIR } from "./paths";
 
-export const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
+export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 

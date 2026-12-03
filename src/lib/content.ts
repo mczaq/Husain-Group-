@@ -7,8 +7,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { site, services as defaultServices, SERVICE_ICONS, type ServiceIcon } from "../data/site";
+import { DATA_DIR } from "./paths";
 
-const DATA_DIR = path.join(process.cwd(), "data");
 const CONTENT_FILE = path.join(DATA_DIR, "content.json");
 
 export const DEFAULT_BRAND = "#1f45e8";

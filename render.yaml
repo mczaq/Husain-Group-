@@ -1,0 +1,28 @@
+# ===========================================================================
+# Render Blueprint untuk Husain Group (Astro SSR + adapter Node).
+# Di Render: New -> Blueprint, pilih repo ini. Render membaca berkas ini dan
+# membuat Web Service berbasis Docker lengkap dengan disk permanen.
+#
+# Catatan: disk permanen HANYA tersedia di paket berbayar (mis. "starter"),
+# tidak di paket gratis. Tanpa disk, data admin (akun/konten/upload) akan
+# hilang tiap deploy ulang.
+# ===========================================================================
+services:
+  - type: web
+    name: husain-group-print
+    runtime: docker
+    plan: starter            # perlu paket berbayar agar bisa pakai disk permanen
+    region: singapore        # terdekat untuk Indonesia; ganti bila perlu
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: AUTH_SECRET     # dibuat otomatis & aman oleh Render
+        generateValue: true
+      - key: DATA_DIR        # sama dengan mountPath disk di bawah
+        value: /data
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

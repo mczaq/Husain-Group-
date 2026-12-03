@@ -150,7 +150,11 @@ data/
 
 ```
 ├── astro.config.mjs         # output: 'server' + adapter Node + plugin Tailwind
-├── .env.example             # contoh variabel lingkungan (AUTH_SECRET)
+├── .env.example             # contoh variabel lingkungan (AUTH_SECRET, DATA_DIR)
+├── Dockerfile               # image produksi (multi-stage)
+├── .dockerignore
+├── railway.json             # konfigurasi deploy Railway (Docker)
+├── render.yaml              # blueprint deploy Render (Docker + disk)
 ├── public/favicon.svg
 ├── data/                    # (runtime) data admin — tidak di-commit
 └── src/
@@ -195,14 +199,66 @@ Sebagian besar konten diatur dari panel admin. Yang masih lewat kode:
 
 ## Deploy
 
-Karena situs memakai SSR + penyimpanan file, deploy ke **server Node.js** (bukan hosting statis):
+Situs memakai **SSR + penyimpanan file**, jadi harus di-deploy ke **server Node.js dengan filesystem
+permanen** — bukan hosting statis, dan **bukan** serverless ber-filesystem sementara (fungsi
+**Vercel** / **Netlify**), karena penyimpanan read-only/ephemeral di sana membuat admin gagal
+menyimpan akun & upload.
 
-1. `npm run build`
-2. Salin `dist/`, `package.json`, dan dependensi produksi (`npm ci --omit=dev`) ke server.
-3. Set `AUTH_SECRET`, dan pastikan folder `data/` **persisten & dapat ditulis**.
-4. Jalankan `node ./dist/server/entry.mjs` (pakai **PM2 / systemd / Docker** agar tetap hidup).
-5. Perbarui `site` di `astro.config.mjs` dengan domain produksi, dan pasang **HTTPS** (mis. via Nginx/Caddy).
+Kunci di semua platform:
 
-> Butuh hosting statis (mis. GitHub Pages)? Fitur admin berbasis server tidak akan berfungsi di sana —
+- Sediakan **volume/disk permanen** lalu arahkan env **`DATA_DIR`** ke titik mount-nya, agar
+  `content.json`, `users.json`, dan folder `uploads/` tidak hilang saat deploy ulang.
+- Set **`AUTH_SECRET`** (rahasia acak panjang) di produksi.
+
+Berkas bantuan deploy sudah disertakan:
+
+| Berkas | Fungsi |
+| --- | --- |
+| `Dockerfile` + `.dockerignore` | Build image produksi (dipakai Railway, Render, VPS, atau lokal). |
+| `railway.json` | Konfigurasi otomatis **Railway** (build via Docker + healthcheck). |
+| `render.yaml` | Blueprint otomatis **Render** (Web Service Docker + disk + `AUTH_SECRET`). |
+
+### Railway
+
+Railway membaca `railway.json` dan otomatis build lewat `Dockerfile`.
+
+1. Buat project → *Deploy from GitHub repo* (hubungkan repo ini).
+2. Tambah **Volume**, mount di **`/data`** (sesuai `DATA_DIR` default pada `Dockerfile`).
+3. **Variables:** `AUTH_SECRET=<nilai acak panjang>`. (`PORT` diisi Railway otomatis.)
+4. Deploy, lalu buka `https://<domain>/admin` untuk membuat akun admin pertama.
+
+### Render
+
+Render membaca `render.yaml` (Blueprint) dan menyiapkan Web Service Docker + disk + `AUTH_SECRET` otomatis.
+
+1. **New → Blueprint**, pilih repo ini, lalu **Apply**.
+2. Disk `data` otomatis di-mount ke `/data`, dan `AUTH_SECRET` dibuat otomatis.
+3. Tunggu build selesai, lalu buka `https://<domain>.onrender.com/admin`.
+
+> Disk permanen di Render hanya tersedia di **paket berbayar** (blueprint ini memakai `plan: starter`).
+> Paket gratis tidak mendukung disk — tanpa disk, data admin hilang tiap deploy ulang.
+
+### Docker (lokal atau VPS)
+
+```bash
+docker build -t husain-group-print .
+docker run -d -p 4321:4321 \
+  -e AUTH_SECRET=rahasia-acak-panjang \
+  -v hg-data:/data \
+  husain-group-print
+```
+
+Volume bernama `hg-data` menyimpan data admin agar tetap ada walau container dibuat ulang. Buka
+`http://localhost:4321` dan `http://localhost:4321/admin`.
+
+### VPS tanpa Docker
+
+1. `npm ci` → `npm run build`.
+2. Set `AUTH_SECRET` (dan `DATA_DIR` bila ingin folder data di lokasi lain).
+3. Jalankan `npm run start:prod` (`node ./dist/server/entry.mjs`) di balik **PM2 / systemd**.
+4. Pasang **HTTPS** lewat reverse proxy (Nginx / Caddy) dan perbarui `site` di `astro.config.mjs`
+   dengan domain produksi.
+
+> Tetap harus di hosting statis (mis. GitHub Pages)? Fitur admin berbasis server tidak akan berfungsi —
 > alternatifnya memakai CMS berbasis Git (mis. Keystatic) yang menyimpan perubahan sebagai file lalu
 > memicu build ulang.

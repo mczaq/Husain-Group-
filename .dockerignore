@@ -1,0 +1,20 @@
+# Jangan ikutkan ke dalam build context Docker
+node_modules
+dist
+.astro
+
+# Data runtime (akun, konten, upload) — jangan sampai ikut ke image
+data
+
+# Variabel lingkungan & rahasia
+.env
+.env.*
+
+# Git & artefak hosting lama
+.git
+.gitignore
+.vercel
+
+# Berkas lain yang tidak perlu
+*.log
+npm-debug.log*
