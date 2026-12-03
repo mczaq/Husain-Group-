@@ -14,6 +14,8 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
+    "@astrojs/vercel": "^12.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.3.8"
   },
   "devDependencies": {
